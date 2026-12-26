@@ -1,8 +1,8 @@
 {
 	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
 	"name": "umarahzamy.add-a-view",
-	"version": "0.2.0",
+	"version": "0.3.0",
 	"title": "Add a view",
-	"description": "Opens the focused pane group's Add a view (+) menu (views, unopened things, New…), with j/k moving through the list and Enter opening the focused item.",
+	"description": "Opens the focused pane group's Add a view (+) menu (views, unopened things, New…) and provides rebindable next, previous and open commands for its list.",
 	"requires": ["pi.coding", "pi.transcript"]
 }

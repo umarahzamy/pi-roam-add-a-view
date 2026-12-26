@@ -1,15 +1,32 @@
 # Add a view
 
-A small Pi Roam plugin adding one command for a pane group's **Add a view** (+) menu:
+A small Pi Roam plugin adding commands for a pane group's **Add a view** (+) menu and its keyboard navigation:
 
-- **Add a view…** (`umarahzamy.add-a-view.add`, default key `mod+; c`) — clicks the focused pane group's **+**,
-  opening its **Add a view** menu: openable side views (Files, Terminals, Changes), the session's unopened things,
-  then **New…**.
-  While that menu is open, **j** / **k** move focus through its enabled items and **Enter** opens the focused
-  item (the real DOM focus on `role=menuitem`, so screen readers announce it; arrow keys and Escape stay the menu's own).
+| Command | Id | Default key |
+| --- | --- | --- |
+| **Add a view…** — opens the focused pane group's **+** menu | `umarahzamy.add-a-view.add` | `mod+; c` |
+| **Add a view: next item** | `umarahzamy.add-a-view.next` | `j` |
+| **Add a view: previous item** | `umarahzamy.add-a-view.previous` | `k` |
+| **Add a view: open item** | `umarahzamy.add-a-view.open` | `enter` |
 
-The command is listed in **Your settings → Your preferences → Keyboard shortcuts**, with `mod+; c` as its default key;
-change it there (or in `keybindings.json` for the whole Pi). No JSON edit is needed just to use it.
+The **Add a view…** menu lists openable side views (Files, Terminals, Changes), the session's unopened things, then
+**New…**. While the menu is open, the next/previous commands move the real DOM focus through its enabled items (so
+screen readers announce each one and Base UI keeps its highlight), and the open command opens the focused item. Arrow
+keys and Escape stay the menu's own.
+
+The menu commands only listen while the menu is open, so their plain keys don't affect typing or other views. They
+still appear in **Your settings → Your preferences → Keyboard shortcuts**, under the **Add a view** plugin, and can be
+rebound there or in `keybindings.json` like any other command. To record a plain key in Keyboard shortcuts, switch to
+the name field and type it (for example `i`, `k`, `l`, or `enter`), then press Enter. Menu keys are single-step keys; only the Add a view… command can use a two-step key such as `mod+; c`.
+
+For example, in `keybindings.json`:
+
+```jsonc
+{
+	"umarahzamy.add-a-view.next": { "add": ["i"], "remove": ["j"] },
+	"umarahzamy.add-a-view.open": { "add": ["l"], "remove": ["enter"] }
+}
+```
 
 ## Install
 

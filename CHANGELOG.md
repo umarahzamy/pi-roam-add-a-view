@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.3.0]
+
+### Added
+
+- The add-view menu's keys are now declared commands, so they can be rebound in **Your settings → Your preferences →
+  Keyboard shortcuts** or `keybindings.json` alongside **Add a view…**:
+  - **Add a view: next item** (`umarahzamy.add-a-view.next`, default `j`)
+  - **Add a view: previous item** (`umarahzamy.add-a-view.previous`, default `k`)
+  - **Add a view: open item** (`umarahzamy.add-a-view.open`, default `enter`)
+- These commands only listen while the add-view menu is open; outside it, their keys pass through.
+
 ## [0.2.0]
 
 ### Changed

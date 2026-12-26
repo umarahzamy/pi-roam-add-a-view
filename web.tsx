@@ -1,11 +1,6 @@
-// The plugin on the page: the Add view command and a hidden side entry whose `commands` component registers it in the
-// session frame's command scope, outside the individual panes. That way the command is reachable wherever focus is in
-// the session (the composer, a view, or the "+" trigger that Base UI focuses after Escape), while the side entry never
-// appears in the "+" menu (`opens: "open"`).
-
 import type { SessionId } from "@earendil-works/pi-roam/v1";
 import { defineFacet, Translations } from "@earendil-works/pi-roam/v1";
-import { AddIcon, type Command, command, plugin, useCommand } from "@earendil-works/pi-roam/v1/web";
+import { AddIcon, type Command, command, plugin, useCommand, useKeyMatch } from "@earendil-works/pi-roam/v1/web";
 import { SessionParts, type SideCommandsProps, sidePart } from "@earendil-works/pi-roam/v1/web/transcript";
 import { openAddViewMenu } from "./add-menu.ts";
 import { messages } from "./messages.ts";
@@ -16,6 +11,27 @@ export const AddView: Command = {
 	id: addViewPlugin.id("add"),
 	title: messages.message("add"),
 	keys: ["mod+; c"],
+};
+
+/** Next item in an open Add a view menu. A command so its key can be rebound; only the open menu listens for it. */
+export const AddViewNext: Command = {
+	id: addViewPlugin.id("next"),
+	title: messages.message("next"),
+	keys: ["j"],
+};
+
+/** Previous item in an open Add a view menu. */
+export const AddViewPrevious: Command = {
+	id: addViewPlugin.id("previous"),
+	title: messages.message("previous"),
+	keys: ["k"],
+};
+
+/** Open the focused item in an open Add a view menu. */
+export const AddViewOpen: Command = {
+	id: addViewPlugin.id("open"),
+	title: messages.message("open"),
+	keys: ["enter"],
 };
 
 /** The invisible side entry whose command handler the session frame mounts (`SessionCommands`). */
@@ -31,14 +47,20 @@ function areaOf(session: SessionId): HTMLElement | null {
 
 /** Mounted in the session frame's command scope, drawing nothing; opens the add-view menu for this session. */
 function AddViewCommands({ session }: SideCommandsProps<undefined>) {
+	const matchesNext = useKeyMatch(AddViewNext);
+	const matchesPrevious = useKeyMatch(AddViewPrevious);
+	const matchesOpen = useKeyMatch(AddViewOpen);
 	useCommand(AddView, () => {
-		openAddViewMenu(areaOf(session));
+		openAddViewMenu(areaOf(session), { next: matchesNext, previous: matchesPrevious, open: matchesOpen });
 	});
 	return null;
 }
 
 export default defineFacet((_host, self) => {
 	command(self, AddView);
+	command(self, AddViewNext);
+	command(self, AddViewPrevious);
+	command(self, AddViewOpen);
 	self.contribute(SessionParts, [
 		sidePart({
 			token: CommandsPart,

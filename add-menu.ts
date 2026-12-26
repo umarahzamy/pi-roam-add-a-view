@@ -1,13 +1,25 @@
-// Opening the add-view menu (the session area's "+") and its list's keyboard focus: j / k move the real DOM
-// focus among the menu's enabled items (so the screen reader announces each one and Base UI keeps its highlight),
-// and Enter opens the focused item. Arrow keys and Escape stay Base UI's own. When Escape closes a menu opened by the
-// command, focus goes back to where it was before (the composer), not to the "+" trigger Base UI would focus and ring.
+// Opening the add-view menu (the session area's "+") and its list's keyboard focus: the menu's next / previous
+// commands move the real DOM focus among the menu's enabled items (so the screen reader announces each one and Base UI
+// keeps its highlight), and its open command opens the focused item. Arrow keys and Escape stay Base UI's own. The
+// command keys come from Pi Roam's keybindings (the plugin defaults j / k / Enter), so people can rebind them. When
+// Escape closes a menu opened by the command, focus goes back to where it was before (the composer), not to the "+"
+// trigger Base UI would focus and ring.
 
 /** The add-view menu's markup attributes (the coding app's `add-view.tsx` and `strip-picker.tsx`). */
 const MENU = "[data-coding-add-menu]";
 const ITEM = '[role="menuitem"]';
 const TRIGGER = "[data-coding-add]";
 const FOCUSED_GROUP_TRIGGER = "[data-pane-group][data-focused] [data-coding-add]";
+
+/** Matchers for the open menu's keys, from the commands' bindings in effect on this device. */
+export type AddViewMenuKeys = {
+	/** Whether `event` is the next-item key now. */
+	readonly next: (event: KeyboardEvent) => boolean;
+	/** Whether `event` is the previous-item key now. */
+	readonly previous: (event: KeyboardEvent) => boolean;
+	/** Whether `event` is the open-item key now. */
+	readonly open: (event: KeyboardEvent) => boolean;
+};
 
 /** The add-view trigger of `area`: the focused pane group's, else the one drawn (the phone strip's). */
 export function addTriggerIn(area: HTMLElement): HTMLElement | undefined {
@@ -29,8 +41,8 @@ type Restore = { readonly trigger: HTMLElement; readonly previous: Element | nul
 /** The current menu's key listener cleanup, stopped before another opening (the menu's own close stops it too). */
 let activeKeys: (() => void) | undefined;
 
-/** Opens the add-view menu for `area` (if it isn't open) and adds j/k and Enter handling to its list. */
-export function openAddViewMenu(area: HTMLElement | null): void {
+/** Opens the add-view menu for `area` (if it isn't open) and adds its rebindable key handling to its list. */
+export function openAddViewMenu(area: HTMLElement | null, keys: AddViewMenuKeys): void {
 	if (area === null) return;
 	const document = area.ownerDocument;
 	let restore: Restore | undefined;
@@ -41,7 +53,7 @@ export function openAddViewMenu(area: HTMLElement | null): void {
 		trigger.click();
 	}
 	activeKeys?.();
-	activeKeys = navigateMenu(document, restore);
+	activeKeys = navigateMenu(document, keys, restore);
 }
 
 /** Puts focus back after Escape closed a command-opened menu, if Base UI left it on the "+" trigger. */
@@ -60,8 +72,18 @@ function restoreAfterEscape(document: Document, restore: Restore): void {
 	requestAnimationFrame(() => requestAnimationFrame(run));
 }
 
-/** j/k focus and Enter activation while the add-view menu is open; stops when it closes (or never opened). */
-function navigateMenu(document: Document, restore?: Restore): () => void {
+/** Moves focus among `items` by `step`, starting at the first (forward) or last (backward) when none is focused. */
+function moveFocus(items: readonly HTMLElement[], active: HTMLElement | undefined, step: 1 | -1): void {
+	const at = active === undefined ? -1 : items.indexOf(active);
+	const next = at === -1 ? (step === 1 ? 0 : items.length - 1) : (at + step + items.length) % items.length;
+	const item = items[next];
+	if (item === undefined) return;
+	item.focus({ preventScroll: true });
+	item.scrollIntoView({ block: "nearest" });
+}
+
+/** The menu's key handling while it is open; stops when it closes (or never opened). */
+function navigateMenu(document: Document, keys: AddViewMenuKeys, restore?: Restore): () => void {
 	let stopped = false;
 	let sawMenu = document.querySelector(MENU) !== null;
 	let closedByEscape = false;
@@ -91,30 +113,21 @@ function navigateMenu(document: Document, restore?: Restore): () => void {
 		const focused = document.activeElement;
 		const active = focused instanceof HTMLElement && items.includes(focused) ? focused : undefined;
 
-		if (
-			!event.altKey &&
-			!event.ctrlKey &&
-			!event.metaKey &&
-			!event.shiftKey &&
-			(event.code === "KeyJ" || event.code === "KeyK")
-		) {
+		if (keys.next(event)) {
 			event.preventDefault();
 			event.stopImmediatePropagation();
-			const at = active === undefined ? -1 : items.indexOf(active);
-			const next =
-				at === -1
-					? event.code === "KeyJ"
-						? 0
-						: items.length - 1
-					: (at + (event.code === "KeyJ" ? 1 : -1) + items.length) % items.length;
-			const item = items[next];
-			if (item === undefined) return;
-			item.focus({ preventScroll: true });
-			item.scrollIntoView({ block: "nearest" });
+			moveFocus(items, active, 1);
 			return;
 		}
 
-		if ((event.key === "Enter" || event.code === "NumpadEnter") && active !== undefined) {
+		if (keys.previous(event)) {
+			event.preventDefault();
+			event.stopImmediatePropagation();
+			moveFocus(items, active, -1);
+			return;
+		}
+
+		if (keys.open(event) && active !== undefined) {
 			// The items are divs (`role=menuitem`): a browser doesn't click them on Enter by itself. One activation.
 			event.preventDefault();
 			event.stopImmediatePropagation();

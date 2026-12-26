@@ -15,6 +15,7 @@ import { addViewPlugin } from "./plugin.ts";
 export const AddView: Command = {
 	id: addViewPlugin.id("add"),
 	title: messages.message("add"),
+	keys: ["mod+; c"],
 };
 
 /** The invisible side entry whose command handler the session frame mounts (`SessionCommands`). */

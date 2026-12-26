@@ -3,6 +3,6 @@
 	"name": "umarahzamy.add-a-view",
 	"version": "0.2.0",
 	"title": "Add a view",
-	"description": "Opens the focused pane group's Add a view (+) menu (views, unopened things, New…), with Alt+J/K moving through the list and Enter opening the focused item.",
+	"description": "Opens the focused pane group's Add a view (+) menu (views, unopened things, New…), with j/k moving through the list and Enter opening the focused item.",
 	"requires": ["pi.coding", "pi.transcript"]
 }

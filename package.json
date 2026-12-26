@@ -1,7 +1,7 @@
 {
 	"name": "pi-roam-add-a-view",
 	"version": "0.2.0",
-	"description": "Opens the focused pane group's Add a view (+) menu (views, unopened things, New…), with Alt+J/K moving through the list and Enter opening the focused item.",
+	"description": "Opens the focused pane group's Add a view (+) menu (views, unopened things, New…), with j/k moving through the list and Enter opening the focused item.",
 	"keywords": [
 		"pi-roam-plugin"
 	],

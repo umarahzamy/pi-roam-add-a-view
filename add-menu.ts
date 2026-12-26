@@ -1,4 +1,4 @@
-// Opening the add-view menu (the session area's "+") and its list's keyboard focus: Alt+J / Alt+K move the real DOM
+// Opening the add-view menu (the session area's "+") and its list's keyboard focus: j / k move the real DOM
 // focus among the menu's enabled items (so the screen reader announces each one and Base UI keeps its highlight),
 // and Enter opens the focused item. Arrow keys and Escape stay Base UI's own. When Escape closes a menu opened by the
 // command, focus goes back to where it was before (the composer), not to the "+" trigger Base UI would focus and ring.
@@ -29,7 +29,7 @@ type Restore = { readonly trigger: HTMLElement; readonly previous: Element | nul
 /** The current menu's key listener cleanup, stopped before another opening (the menu's own close stops it too). */
 let activeKeys: (() => void) | undefined;
 
-/** Opens the add-view menu for `area` (if it isn't open) and adds Alt+J/K and Enter handling to its list. */
+/** Opens the add-view menu for `area` (if it isn't open) and adds j/k and Enter handling to its list. */
 export function openAddViewMenu(area: HTMLElement | null): void {
 	if (area === null) return;
 	const document = area.ownerDocument;
@@ -60,7 +60,7 @@ function restoreAfterEscape(document: Document, restore: Restore): void {
 	requestAnimationFrame(() => requestAnimationFrame(run));
 }
 
-/** Alt+J/K focus and Enter activation while the add-view menu is open; stops when it closes (or never opened). */
+/** j/k focus and Enter activation while the add-view menu is open; stops when it closes (or never opened). */
 function navigateMenu(document: Document, restore?: Restore): () => void {
 	let stopped = false;
 	let sawMenu = document.querySelector(MENU) !== null;
@@ -91,7 +91,13 @@ function navigateMenu(document: Document, restore?: Restore): () => void {
 		const focused = document.activeElement;
 		const active = focused instanceof HTMLElement && items.includes(focused) ? focused : undefined;
 
-		if (event.altKey && !event.ctrlKey && !event.metaKey && (event.code === "KeyJ" || event.code === "KeyK")) {
+		if (
+			!event.altKey &&
+			!event.ctrlKey &&
+			!event.metaKey &&
+			!event.shiftKey &&
+			(event.code === "KeyJ" || event.code === "KeyK")
+		) {
 			event.preventDefault();
 			event.stopImmediatePropagation();
 			const at = active === undefined ? -1 : items.indexOf(active);

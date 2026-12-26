@@ -9,16 +9,16 @@ import { AddIcon, type Command, command, plugin, useCommand } from "@earendil-wo
 import { SessionParts, type SideCommandsProps, sidePart } from "@earendil-works/pi-roam/v1/web/transcript";
 import { openAddViewMenu } from "./add-menu.ts";
 import { messages } from "./messages.ts";
-import { sessionNewPlugin } from "./plugin.ts";
+import { addViewPlugin } from "./plugin.ts";
 
-/** Add view…: the focused pane group's "+" menu (open views and unopened things, then New…). */
+/** Add a view…: the focused pane group's "+" menu (open views and unopened things, then New…). */
 export const AddView: Command = {
-	id: sessionNewPlugin.id("add"),
+	id: addViewPlugin.id("add"),
 	title: messages.message("add"),
 };
 
 /** The invisible side entry whose command handler the session frame mounts (`SessionCommands`). */
-const CommandsPart = plugin("umarahzamy.sessionnew").sidePart<undefined>("commands");
+const CommandsPart = plugin("umarahzamy.add-a-view").sidePart<undefined>("commands");
 
 /** The session's coding area, matched by its session frame so another placed frame cannot be picked by mistake. */
 function areaOf(session: SessionId): HTMLElement | null {

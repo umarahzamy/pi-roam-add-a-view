@@ -1,10 +1,10 @@
 // The plugin's texts.
 
-import { sessionNewPlugin } from "./plugin.ts";
+import { addViewPlugin } from "./plugin.ts";
 
 /** The plugin's messages, by key. */
-export const messages = sessionNewPlugin.messages({
+export const messages = addViewPlugin.messages({
 	en: {
-		add: "Add view…",
+		add: "Add a view…",
 	},
 });

@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.0]
+
+### Changed
+
+- Renamed the plugin from `session-new` (`umarahzamy.sessionnew`) to `add-a-view` (`umarahzamy.add-a-view`), after the
+  **Add a view** button it drives. The command id is now `umarahzamy.add-a-view.add`; if you had a custom binding for
+  `umarahzamy.sessionnew.add` in `keybindings.json`, move it to the new id (or remove the old plugin).
+
 ## [0.1.1]
 
 ### Fixed

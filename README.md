@@ -33,3 +33,14 @@ For example, in `keybindings.json`:
 ```sh
 pi-roam plugin install https://github.com/umarahzamy/pi-roam-add-a-view
 ```
+
+## Develop
+
+Use Node.js 26.15.1 or newer:
+
+```sh
+npm install --ignore-scripts
+npm run check
+```
+
+There is no automated test suite yet; verify menu and keyboard behavior in a running Pi Roam. Repository rules are in [AGENTS.md](AGENTS.md), and DOM/keyboard contracts are in [docs/menu-contract.md](docs/menu-contract.md).
